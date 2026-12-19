@@ -29,9 +29,17 @@ npm test
 npm run build
 ```
 
+## Deploy to GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` installs dependencies, runs the tests, builds the site, and deploys `dist` through GitHub Actions on pushes to `main` and manual workflow dispatches.
+
+Before the first deployment, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. After a successful deployment, the site will be available at [https://kirkobyte.github.io/sticky-table-example/](https://kirkobyte.github.io/sticky-table-example/).
+
+Vite uses `/sticky-table-example/` as its base path. Application assets and region data both use Vite's `BASE_URL`, so they resolve correctly under the project Pages path.
+
 ## Data structure
 
-`public/data/river-ecology/index.json` contains source information and metadata for every location. Each region has a separate JSON file containing raw `[sampleDate, value]` observations grouped by location and indicator. The app fetches the index first, then loads and caches only the selected region.
+`public/data/river-ecology/index.json` contains source information and metadata for every location. Each region has a separate JSON file containing raw `[sampleDate, value]` observations grouped by location and indicator. The app fetches the index first, then loads and caches the selected region files (all regions by default).
 
 The source workbook is not committed. To regenerate the index and region files from a local LAWA workbook, run:
 
