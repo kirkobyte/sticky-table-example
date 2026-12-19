@@ -140,7 +140,6 @@ h1 {
 }
 
 .indicator-picker button,
-.show-more-button,
 .retry-button {
   padding: 8px 14px;
   color: #294f8c;
@@ -167,11 +166,6 @@ h1 {
   margin: 14px 0 0;
   color: #667085;
   font-size: 12px;
-}
-
-.show-more-button {
-  display: block;
-  margin: 20px auto 0;
 }
 
 .status-card {
@@ -218,22 +212,6 @@ h1 {
   line-height: 1.55;
 }
 
-.reset-button {
-  flex: none;
-  padding: 9px 14px;
-  color: #294f8c;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-  background: #f2f6fc;
-  border: 1px solid #cddbef;
-  border-radius: 8px;
-}
-
-.reset-button:hover {
-  background: #e7effb;
-}
-
 .table-scroll {
   overflow-x: auto;
   overflow-y: hidden;
@@ -266,9 +244,9 @@ h1 {
 }
 
 .sticky-table thead th {
-  height: 82px;
-  padding-top: 12px;
-  padding-bottom: 12px;
+  height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
   color: #475467;
   font-size: 11px;
   letter-spacing: 0.045em;
@@ -278,32 +256,18 @@ h1 {
 
 .header-content {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
-  align-items: flex-start;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .header-label {
   display: block;
+  min-width: 0;
   max-width: 100%;
   overflow: hidden;
   font-weight: 750;
   text-overflow: ellipsis;
-}
-
-.pin-select {
-  width: 100%;
-  max-width: 124px;
-  padding: 4px 24px 4px 7px;
-  color: #475467;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: normal;
-  text-transform: none;
-  cursor: pointer;
-  background: #ffffff;
-  border: 1px solid #cfd9e6;
-  border-radius: 6px;
 }
 
 .sticky-table tbody td {
@@ -417,11 +381,18 @@ h1 {
   overflow: visible;
 }
 
+.sparkline-frame,
+.sparkline-placeholder,
 .sparkline-chart {
   display: block;
   width: 160px;
   height: 48px;
   margin: 0 auto;
+}
+
+.sparkline-placeholder {
+  background: linear-gradient(90deg, #f0f2f5, #e4eaf2, #f0f2f5);
+  border-radius: 4px;
 }
 
 .table-status {

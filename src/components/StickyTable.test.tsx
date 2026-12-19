@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
+import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { describe, expect, it } from 'vitest';
 import { comparisonRows } from '../data/locationFixtures';
 import StickyTable from './StickyTable';
@@ -41,39 +41,16 @@ describe('StickyTable', () => {
     expect(screen.getAllByText('Negative change')).toHaveLength(comparisonRows.length);
   });
 
-  it('pins, unpins, and resets columns while keeping trends in cells', async () => {
+  it('uses predefined pinning without any modification controls', () => {
     const { container } = renderTable();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Region column' }), {
-      target: { value: 'left' },
-    });
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+    fireEvent.click(getHeader(container, 'region'));
 
-    await waitFor(() => expect(getHeader(container, 'region').dataset.pinned).toBe('left'));
-    expect(getHeader(container, 'region').style.left).toBe('240px');
-    expect(getCell(container, 'region').style.left).toBe('240px');
-
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Region column' }), {
-      target: { value: 'none' },
-    });
-
-    await waitFor(() => expect(getHeader(container, 'region').dataset.pinned).toBe('center'));
-    expect(getCell(container, 'region').style.position).toBe('relative');
-
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Agency column' }), {
-      target: { value: 'right' },
-    });
-
-    await waitFor(() => expect(getHeader(container, 'agency').dataset.pinned).toBe('right'));
-    expect(getHeader(container, 'trend').style.right).toBe('200px');
-    expect(getHeader(container, 'agency').style.right).toBe('0px');
+    expect(getHeader(container, 'region').dataset.pinned).toBe('center');
+    expect(getHeader(container, 'location').dataset.pinned).toBe('left');
+    expect(getHeader(container, 'trend').dataset.pinned).toBe('right');
     expect(getCell(container, 'trend').querySelector('.sparkline-chart')).not.toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Reset pins' }));
-
-    await waitFor(() => {
-      expect(getHeader(container, 'location').dataset.pinned).toBe('left');
-      expect(getHeader(container, 'trend').dataset.pinned).toBe('right');
-      expect(getHeader(container, 'agency').dataset.pinned).toBe('center');
-    });
   });
 });

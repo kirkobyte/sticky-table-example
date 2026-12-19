@@ -1,4 +1,4 @@
-import { For, createSignal, type JSX } from 'solid-js';
+import { For, type JSX } from 'solid-js';
 import {
   createSolidTable,
   flexRender,
@@ -6,7 +6,6 @@ import {
   type Column,
   type ColumnDef,
   type ColumnPinningState,
-  type Header,
 } from '@tanstack/solid-table';
 import { indicatorMeta, type IndicatorId } from '../data/indicatorMeta';
 import {
@@ -85,16 +84,14 @@ const columns: ColumnDef<LocationIndicatorRow>[] = [
   },
 ];
 
-const initialColumnPinning = (): ColumnPinningState => ({
+const predefinedColumnPinning: ColumnPinningState = {
   left: ['location'],
   right: ['trend'],
-});
+};
 
 type IndicatorRowColumn = Column<LocationIndicatorRow, unknown>;
-type IndicatorRowHeader = Header<LocationIndicatorRow, unknown>;
 
 export default function StickyTable(props: StickyTableProps) {
-  const [columnPinning, setColumnPinning] = createSignal<ColumnPinningState>(initialColumnPinning());
   const table = createSolidTable({
     get data() {
       return props.rows;
@@ -102,11 +99,8 @@ export default function StickyTable(props: StickyTableProps) {
     columns,
     getRowId: (row) => row.id,
     state: {
-      get columnPinning() {
-        return columnPinning();
-      },
+      columnPinning: predefinedColumnPinning,
     },
-    onColumnPinningChange: setColumnPinning,
     getCoreRowModel: getCoreRowModel(),
     enableColumnPinning: true,
   });
@@ -126,19 +120,6 @@ export default function StickyTable(props: StickyTableProps) {
     return pinned ? `pinned-column pinned-${pinned}` : '';
   };
 
-  const getHeaderLabel = (header: IndicatorRowHeader) => {
-    const label = header.column.columnDef.header;
-    return typeof label === 'string' ? label : header.column.id;
-  };
-
-  const pinColumn = (column: IndicatorRowColumn, value: string) => {
-    if (value === 'left' || value === 'right') {
-      column.pin(value);
-      return;
-    }
-    column.pin(false);
-  };
-
   const sampleTotal = () => props.rows.reduce((total, row) => total + row.sampleCount, 0);
 
   return (
@@ -146,11 +127,8 @@ export default function StickyTable(props: StickyTableProps) {
       <div class="table-toolbar">
         <div>
           <h2 id="observation-table-title">Measuring-point trends</h2>
-          <p>{props.contextLabel} · {indicatorMeta[props.indicatorId].fullName}. Small charts show each location's raw time series inside the table. Scroll horizontally; vertical scrolling stays with the page.</p>
+          <p>{props.contextLabel} · {indicatorMeta[props.indicatorId].fullName}. Small charts show each location's raw time series inside the table. Location and Trend are pinned by default, and pinning is not modifiable. Scroll the table horizontally.</p>
         </div>
-        <button type="button" class="reset-button" onClick={() => setColumnPinning(initialColumnPinning())}>
-          Reset pins
-        </button>
       </div>
       <div class="table-scroll" role="region" aria-label={`Measuring-point trends for ${props.contextLabel}`} tabIndex={0}>
         <table class="sticky-table" style={{ width: `${table.getTotalSize()}px` }}>
@@ -173,17 +151,6 @@ export default function StickyTable(props: StickyTableProps) {
                           <span class="header-label">
                             {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                           </span>
-                          <select
-                            class="pin-select"
-                            aria-label={`Pin ${getHeaderLabel(header)} column`}
-                            value={header.column.getIsPinned() || 'none'}
-                            disabled={!header.column.getCanPin()}
-                            onChange={(event) => pinColumn(header.column, event.currentTarget.value)}
-                          >
-                            <option value="none">Unpinned</option>
-                            <option value="left">Pin left</option>
-                            <option value="right">Pin right</option>
-                          </select>
                         </div>
                       </th>
                     )}

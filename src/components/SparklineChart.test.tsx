@@ -5,6 +5,7 @@ import { getLocationChangeSummary } from '../data/riverEcology';
 import SparklineChart from './SparklineChart';
 
 beforeAll(() => {
+  vi.stubGlobal('IntersectionObserver', undefined);
   vi.stubGlobal('ResizeObserver', class {
     observe() {}
     unobserve() {}

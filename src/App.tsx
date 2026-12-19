@@ -10,7 +10,6 @@ import {
 const dataBase = `${import.meta.env.BASE_URL}data/river-ecology/`;
 const factsheetUrl = 'https://www.lawa.org.nz/learn/factsheets/benthic-macroinvertebrates';
 const regionRequests = new Map<string, Promise<RegionSeriesData>>();
-const pageSize = 4;
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : String(error);
 
@@ -39,13 +38,11 @@ export default function App() {
   const [index, setIndex] = createSignal<LocationIndex | null>(null);
   const [indexLoading, setIndexLoading] = createSignal(true);
   const [indexError, setIndexError] = createSignal('');
-  const [regionFilter, setRegionFilter] = createSignal('Auckland');
+  const [regionFilter, setRegionFilter] = createSignal('all');
   const [searchQuery, setSearchQuery] = createSignal('');
   const [selectedIndicatorId, setSelectedIndicatorId] = createSignal<IndicatorId>('mci');
-  const [visibleCount, setVisibleCount] = createSignal(pageSize);
   const [regions, setRegions] = createSignal<Record<string, RegionSeriesData>>({});
-  const [regionLoadingFile, setRegionLoadingFile] = createSignal<string | null>(null);
-  const [regionError, setRegionError] = createSignal('');
+  const [regionErrors, setRegionErrors] = createSignal<Record<string, string>>({});
   let disposed = false;
 
   const loadIndex = async () => {
@@ -67,62 +64,76 @@ export default function App() {
     }
   };
 
-  const selectedRegionFile = createMemo(() => index()?.regions.find((region) => region.name === regionFilter())?.file ?? '');
-  const selectedRegion = createMemo(() => regions()[selectedRegionFile()]);
-  const regionLocations = createMemo(() => index()?.locations.filter((location) => location.region === regionFilter()) ?? []);
+  const selectedRegionFiles = createMemo(() => index()?.regions
+    .filter((region) => regionFilter() === 'all' || region.name === regionFilter())
+    .map((region) => region.file) ?? []);
+  const regionLocations = createMemo(() => index()?.locations.filter((location) => regionFilter() === 'all' || location.region === regionFilter()) ?? []);
   const availableIndicators = createMemo(() => indicatorIds.filter((indicatorId) => regionLocations().some((location) => location.indicatorIds.includes(indicatorId))));
   const filteredLocations = createMemo(() => {
     const query = searchQuery().trim().toLowerCase();
     return regionLocations().filter((location) => {
-      const searchText = `${location.name} ${location.catchment} ${location.agency}`.toLowerCase();
+      const searchText = `${location.name} ${location.region} ${location.catchment} ${location.agency}`.toLowerCase();
       return location.indicatorIds.includes(selectedIndicatorId()) && (!query || searchText.includes(query));
     });
   });
-  const visibleLocations = createMemo(() => filteredLocations().slice(0, visibleCount()));
-  const tableRows = createMemo(() => {
-    const region = selectedRegion();
-    const indicatorId = selectedIndicatorId();
+  const loadedFileCount = createMemo(() => selectedRegionFiles().filter((file) => regions()[file]).length);
+  const loadedObservationCount = createMemo(() => selectedRegionFiles().reduce((total, file) => total + (regions()[file]?.sampleCount ?? 0), 0));
+  const selectedRegionErrors = createMemo(() => selectedRegionFiles().flatMap((file) => {
+    const message = regionErrors()[file];
+    return message ? [message] : [];
+  }));
+  const tableRows = createMemo(() => filteredLocations().flatMap((location) => {
+    const region = regions()[location.dataFile];
     if (!region) {
       return [];
     }
-    return visibleLocations().flatMap((location) => {
-      const row = getLocationIndicatorRow(
-        location,
-        indicatorId,
-        region.series[location.id]?.[indicatorId] ?? [],
-      );
-      return row ? [row] : [];
-    });
+    const row = getLocationIndicatorRow(
+      location,
+      selectedIndicatorId(),
+      region.series[location.id]?.[selectedIndicatorId()] ?? [],
+    );
+    return row ? [row] : [];
+  }));
+  const contextLabel = createMemo(() => {
+    const scope = regionFilter() === 'all' ? 'across all regions' : `in ${regionFilter()}`;
+    return `${tableRows().length} measuring points ${scope} · ${indicatorMeta[selectedIndicatorId()].shortName}`;
   });
-  const contextLabel = createMemo(() => `${visibleLocations().length} locations in ${regionFilter()} · ${indicatorMeta[selectedIndicatorId()].shortName}`);
+
+  const clearRegionError = (file: string) => {
+    setRegionErrors((current) => {
+      const next = { ...current };
+      delete next[file];
+      return next;
+    });
+  };
 
   const loadRegion = (file: string, force = false) => {
     if (!file) {
       return;
     }
     if (!force && regions()[file]) {
-      setRegionError('');
-      return;
-    }
-    if (!force && regionLoadingFile() === file) {
+      clearRegionError(file);
       return;
     }
     if (force) {
       regionRequests.delete(file);
     }
-    setRegionLoadingFile(file);
-    setRegionError('');
+    clearRegionError(file);
     void fetchRegionData(file).then((data) => {
       if (!disposed) {
         setRegions((current) => ({ ...current, [file]: data }));
       }
     }).catch((error: unknown) => {
-      if (!disposed && selectedRegionFile() === file) {
-        setRegionError(errorMessage(error));
+      if (!disposed) {
+        setRegionErrors((current) => ({ ...current, [file]: errorMessage(error) }));
       }
-    }).finally(() => {
-      if (!disposed && regionLoadingFile() === file) {
-        setRegionLoadingFile(null);
+    });
+  };
+
+  const retryFailedRegions = () => {
+    selectedRegionFiles().forEach((file) => {
+      if (regionErrors()[file]) {
+        loadRegion(file, true);
       }
     });
   };
@@ -135,17 +146,8 @@ export default function App() {
   });
 
   createEffect(() => {
-    regionFilter();
-    searchQuery();
-    selectedIndicatorId();
-    setVisibleCount(pageSize);
-  });
-
-  createEffect(() => {
-    const file = selectedRegionFile();
-    if (file) {
-      untrack(() => loadRegion(file));
-    }
+    const files = selectedRegionFiles();
+    untrack(() => files.forEach((file) => loadRegion(file)));
   });
 
   onMount(() => {
@@ -162,13 +164,13 @@ export default function App() {
         <p class="eyebrow">LAWA river ecology · 2004–2025</p>
         <h1>Macroinvertebrate indicators across locations</h1>
         <p class="page-description">
-          Compare raw time series from multiple measuring points in one region, with no spatial or temporal averaging.
+          Compare raw time series from many measuring points across all regions, with no spatial or temporal averaging.
         </p>
       </header>
       <section class="method-note" aria-labelledby="method-title">
         <h2 id="method-title">How to read this dashboard</h2>
         <p>
-          Each table row is a separate measuring point. Small in-cell charts show the same indicator at different locations, and every change indicator is calculated independently from that location's first and latest samples. Repeated records are preserved.
+          Every matching measuring point is shown in the table. Small in-cell charts render as rows approach the viewport, and every change indicator is calculated independently from that location's first and latest samples. Repeated records are preserved.
         </p>
         <a href={factsheetUrl} target="_blank" rel="noreferrer">Read LAWA's benthic macroinvertebrates factsheet</a>
       </section>
@@ -185,16 +187,17 @@ export default function App() {
             <section class="explorer-controls" aria-label="Region and indicator controls">
               <div class="control-grid">
                 <label>
-                  <span>Region</span>
+                  <span>Filter region (optional)</span>
                   <select value={regionFilter()} onChange={(event) => setRegionFilter(event.currentTarget.value)}>
+                    <option value="all">All regions ({data.locations.length})</option>
                     <For each={data.regions}>
                       {(region) => <option value={region.name}>{region.name} ({region.locationCount})</option>}
                     </For>
                   </select>
                 </label>
                 <label>
-                  <span>Search within region</span>
-                  <input type="search" value={searchQuery()} onInput={(event) => setSearchQuery(event.currentTarget.value)} placeholder="Location, catchment, or agency" />
+                  <span>Search all locations</span>
+                  <input type="search" value={searchQuery()} onInput={(event) => setSearchQuery(event.currentTarget.value)} placeholder="Location, region, catchment, or agency" />
                 </label>
               </div>
               <div class="indicator-picker" role="group" aria-label="Indicator">
@@ -213,28 +216,22 @@ export default function App() {
                 </For>
               </div>
               <p class="control-summary">
-                Showing {visibleLocations().length} of {filteredLocations().length} matching measuring points · {selectedRegion()?.sampleCount.toLocaleString('en-NZ') ?? '…'} raw observations loaded for {regionFilter()}
+                {tableRows().length} measuring points shown · {loadedFileCount()} of {selectedRegionFiles().length} region files loaded · {loadedObservationCount().toLocaleString('en-NZ')} raw observations loaded
               </p>
             </section>
-            <Show when={!regionError()} fallback={
+            <Show when={selectedRegionErrors().length > 0}>
               <section class="status-card">
-                <p role="alert">{regionError()}</p>
-                <button type="button" class="retry-button" onClick={() => loadRegion(selectedRegionFile(), true)}>Retry region</button>
+                <p role="alert">{selectedRegionErrors()[0]}</p>
+                <button type="button" class="retry-button" onClick={retryFailedRegions}>Retry failed regions</button>
               </section>
-            }>
-              <Show when={selectedRegion()} fallback={<section class="status-card"><p>Loading {regionFilter()} observations…</p></section>}>
-                <>
-                  <Show when={visibleLocations().length > 0} fallback={<section class="status-card"><p>No measuring points match the current filters.</p></section>}>
-                    <Show when={tableRows().length > 0}>
-                      <StickyTable rows={tableRows()} indicatorId={selectedIndicatorId()} contextLabel={contextLabel()} />
-                    </Show>
-                  </Show>
-                  <Show when={visibleCount() < filteredLocations().length}>
-                    <button type="button" class="show-more-button" onClick={() => setVisibleCount((count) => count + pageSize)}>
-                      Show more measuring points
-                    </button>
-                  </Show>
-                </>
+            </Show>
+            <Show when={loadedFileCount() > 0} fallback={<section class="status-card"><p>Loading {selectedRegionFiles().length} region files…</p></section>}>
+              <Show when={tableRows().length > 0} fallback={
+                <section class="status-card">
+                  <p>{loadedFileCount() < selectedRegionFiles().length ? 'Loading measuring points…' : 'No measuring points match the current filters.'}</p>
+                </section>
+              }>
+                <StickyTable rows={tableRows()} indicatorId={selectedIndicatorId()} contextLabel={contextLabel()} />
               </Show>
             </Show>
             <footer class="source-note">

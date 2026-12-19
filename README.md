@@ -6,11 +6,12 @@ A SolidJS dashboard using TanStack Table and TanStack Charts to compare raw macr
 
 - 1,200 locations and 5,828 location–indicator time series covering 2004–2025.
 - 91,591 raw observations preserved without spatial or temporal aggregation.
-- A region selector that loads one of 16 region data files on demand.
-- One table row per measuring point and selected indicator, with four rows shown initially and a show-more action.
-- Minimal 160 × 48 TanStack sparklines rendered only inside each row's **Trend** cell; there are no standalone charts.
+- All regions and all matching measuring points shown by default, with optional region and search filters.
+- Sixteen region data files loaded concurrently and cached; there is no four-row cap or show-more action.
+- One table row per measuring point and selected indicator.
+- Minimal 160 × 48 TanStack sparklines rendered only inside each row's **Trend** cell as rows approach the viewport; there are no standalone charts.
 - First and latest samples, observed range, sample count, and independent change sentiment with color, direction icons, and text.
-- Horizontal-only table scrolling with pinnable location and trend columns. Vertical scrolling stays with the page, and the header is not vertically sticky.
+- Horizontal-only table scrolling with predefined, non-modifiable pinning: Location is pinned left and Trend is pinned right. There are no pinning dropdowns, buttons, or reset controls. Vertical scrolling stays with the page, and the header is not vertically sticky.
 
 Repeated location/indicator/date records are preserved. All numeric records are included without quality-code filtering. Sentiment is descriptive and is not a formal trend or ecological-state assessment.
 
