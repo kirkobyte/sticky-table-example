@@ -8,61 +8,70 @@ import {
   type ColumnPinningState,
   type Header,
 } from '@tanstack/solid-table';
-import { annualRows, formatIndicatorValue, type IndicatorAnnualRow } from '../data/riverEcology';
+import { indicatorMeta, type IndicatorId } from '../data/indicatorMeta';
+import {
+  formatIndicatorValue,
+  formatObservationDate,
+  type LocationObservationRow,
+} from '../data/riverEcology';
 
-const columns: ColumnDef<IndicatorAnnualRow>[] = [
+interface StickyTableProps {
+  rows: LocationObservationRow[];
+  indicatorId: IndicatorId;
+  contextLabel: string;
+}
+
+const formatCoordinate = (value: number | null) => value === null ? '—' : value.toFixed(5);
+
+const columns: ColumnDef<LocationObservationRow>[] = [
+  { accessorKey: 'location', header: 'Location', size: 260 },
   {
-    accessorKey: 'indicator',
-    header: 'Indicator',
-    size: 260,
-    cell: ({ row }) => <span title={row.original.fullName}>{row.original.indicator}</span>,
+    accessorKey: 'sampleDate',
+    header: 'Sample date',
+    size: 150,
+    cell: ({ getValue }) => formatObservationDate(getValue<string>()),
   },
-  { accessorKey: 'year', header: 'Year', size: 110 },
+  { accessorKey: 'indicator', header: 'Indicator', size: 180 },
   {
-    accessorKey: 'average',
-    header: 'Annual average',
-    size: 170,
+    accessorKey: 'value',
+    header: 'Value',
+    size: 130,
     cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
   },
+  { accessorKey: 'region', header: 'Region', size: 160 },
+  { accessorKey: 'catchment', header: 'Catchment', size: 200 },
+  { accessorKey: 'agency', header: 'Agency', size: 220 },
+  { accessorKey: 'landCover', header: 'Land cover', size: 140 },
   {
-    accessorKey: 'minimum',
-    header: 'Observed minimum',
-    size: 170,
-    cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
+    accessorKey: 'latitude',
+    header: 'Latitude',
+    size: 130,
+    cell: ({ getValue }) => formatCoordinate(getValue<number | null>()),
   },
   {
-    accessorKey: 'maximum',
-    header: 'Observed maximum',
-    size: 170,
-    cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
-  },
-  {
-    accessorKey: 'spread',
-    header: 'Spread (max − min)',
-    size: 170,
-    cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
-  },
-  {
-    accessorKey: 'samples',
-    header: 'Samples',
-    size: 140,
-    cell: ({ getValue }) => getValue<number>().toLocaleString('en-NZ'),
+    accessorKey: 'longitude',
+    header: 'Longitude',
+    size: 130,
+    cell: ({ getValue }) => formatCoordinate(getValue<number | null>()),
   },
 ];
 
 const initialColumnPinning = (): ColumnPinningState => ({
-  left: ['indicator'],
-  right: ['average'],
+  left: ['location', 'sampleDate'],
+  right: ['value'],
 });
 
-type IndicatorColumn = Column<IndicatorAnnualRow, unknown>;
-type IndicatorHeader = Header<IndicatorAnnualRow, unknown>;
+type ObservationColumn = Column<LocationObservationRow, unknown>;
+type ObservationHeader = Header<LocationObservationRow, unknown>;
 
-export default function StickyTable() {
+export default function StickyTable(props: StickyTableProps) {
   const [columnPinning, setColumnPinning] = createSignal<ColumnPinningState>(initialColumnPinning());
   const table = createSolidTable({
-    data: annualRows,
+    get data() {
+      return props.rows;
+    },
     columns,
+    getRowId: (row) => row.id,
     state: {
       get columnPinning() {
         return columnPinning();
@@ -73,7 +82,7 @@ export default function StickyTable() {
     enableColumnPinning: true,
   });
 
-  const getColumnStyle = (column: IndicatorColumn, isHeader = false): JSX.CSSProperties => {
+  const getColumnStyle = (column: ObservationColumn, isHeader = false): JSX.CSSProperties => {
     const pinned = column.getIsPinned();
     return {
       position: isHeader || pinned ? 'sticky' : 'relative',
@@ -84,17 +93,17 @@ export default function StickyTable() {
     };
   };
 
-  const getColumnClass = (column: IndicatorColumn) => {
+  const getColumnClass = (column: ObservationColumn) => {
     const pinned = column.getIsPinned();
     return pinned ? `pinned-column pinned-${pinned}` : '';
   };
 
-  const getHeaderLabel = (header: IndicatorHeader) => {
+  const getHeaderLabel = (header: ObservationHeader) => {
     const label = header.column.columnDef.header;
     return typeof label === 'string' ? label : header.column.id;
   };
 
-  const pinColumn = (column: IndicatorColumn, value: string) => {
+  const pinColumn = (column: ObservationColumn, value: string) => {
     if (value === 'left' || value === 'right') {
       column.pin(value);
       return;
@@ -103,19 +112,19 @@ export default function StickyTable() {
   };
 
   return (
-    <section class="table-card" aria-labelledby="indicator-table-title">
+    <section class="table-card" aria-labelledby="observation-table-title">
       <div class="table-toolbar">
         <div>
-          <h2 id="indicator-table-title">Annual indicator summaries</h2>
-          <p>Exact values behind the charts. Use any header's pin menu, then scroll horizontally or vertically to keep selected columns and the header in view.</p>
+          <h2 id="observation-table-title">Raw measurements across locations</h2>
+          <p>{props.contextLabel} · {indicatorMeta[props.indicatorId].fullName}. Use any header's pin menu, then scroll horizontally or vertically.</p>
         </div>
         <button type="button" class="reset-button" onClick={() => setColumnPinning(initialColumnPinning())}>
           Reset pins
         </button>
       </div>
-      <div class="table-scroll" role="region" aria-label="Scrollable annual indicator summary table" tabIndex={0}>
+      <div class="table-scroll" role="region" aria-label={`Raw observations for ${props.contextLabel}`} tabIndex={0}>
         <table class="sticky-table" style={{ width: `${table.getTotalSize()}px` }}>
-          <caption class="sr-only">Annual average, observed minimum, observed maximum, spread, and sample count for each river ecology indicator</caption>
+          <caption class="sr-only">Raw sample dates and values for the displayed locations and selected indicator, with location metadata</caption>
           <thead>
             <For each={table.getHeaderGroups()}>
               {(headerGroup) => (
@@ -178,8 +187,8 @@ export default function StickyTable() {
       <div class="table-status" aria-live="polite">
         <span>{table.getLeftLeafColumns().length} pinned left</span>
         <span>{table.getRightLeafColumns().length} pinned right</span>
-        <span>{table.getRowModel().rows.length} annual rows</span>
-        <span>2004–2025</span>
+        <span>{table.getRowModel().rows.length} raw observations</span>
+        <span>{props.contextLabel}</span>
       </div>
     </section>
   );

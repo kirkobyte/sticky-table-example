@@ -5,6 +5,7 @@ export type Sentiment = 'positive' | 'negative' | 'neutral';
 
 export interface IndicatorMeta {
   id: IndicatorId;
+  fullName: string;
   shortName: string;
   axisLabel: string;
   decimals: number;
@@ -16,6 +17,7 @@ export interface IndicatorMeta {
 export const indicatorMeta: Record<IndicatorId, IndicatorMeta> = {
   mci: {
     id: 'mci',
+    fullName: 'Macroinvertebrate Community Index (MCI)',
     shortName: 'MCI',
     axisLabel: 'MCI score',
     decimals: 1,
@@ -25,6 +27,7 @@ export const indicatorMeta: Record<IndicatorId, IndicatorMeta> = {
   },
   qmci: {
     id: 'qmci',
+    fullName: 'Quantitative Macroinvertebrate Community Index (QMCI)',
     shortName: 'QMCI',
     axisLabel: 'QMCI score',
     decimals: 2,
@@ -34,6 +37,7 @@ export const indicatorMeta: Record<IndicatorId, IndicatorMeta> = {
   },
   aspm: {
     id: 'aspm',
+    fullName: 'Average Score per Metric (ASPM)',
     shortName: 'ASPM',
     axisLabel: 'ASPM score',
     decimals: 3,
@@ -43,6 +47,7 @@ export const indicatorMeta: Record<IndicatorId, IndicatorMeta> = {
   },
   ept: {
     id: 'ept',
+    fullName: 'Percentage EPT taxa',
     shortName: 'EPT taxa',
     axisLabel: 'EPT taxa (%)',
     decimals: 1,
@@ -52,6 +57,7 @@ export const indicatorMeta: Record<IndicatorId, IndicatorMeta> = {
   },
   'taxa-richness': {
     id: 'taxa-richness',
+    fullName: 'Taxa Richness',
     shortName: 'Taxa richness',
     axisLabel: 'Number of taxa',
     decimals: 1,

@@ -1,45 +1,46 @@
 import { describe, expect, it } from 'vitest';
+import { mciObservations, richnessObservations, testLocation } from './locationFixtures';
 import {
-  annualRows,
   getChangeSentiment,
-  getChangeSummary,
-  indicatorSeries,
+  getLocationChangeSummary,
+  getObservationRows,
 } from './riverEcology';
 
-describe('river ecology data', () => {
-  it('contains complete annual ranges and sample counts for all five indicators', () => {
-    expect(indicatorSeries).toHaveLength(5);
-    expect(annualRows).toHaveLength(110);
-    for (const series of indicatorSeries) {
-      expect(series.annual).toHaveLength(22);
-      expect(series.annual[0].year).toBe(2004);
-      expect(series.annual[series.annual.length - 1].year).toBe(2025);
-      expect(series.minimum).toBeLessThanOrEqual(series.maximum);
-      expect(series.siteCount).toBeGreaterThan(0);
-      expect(series.invalidOrMissing).toBe(0);
-      expect(series.annual.reduce((total, point) => total + point.samples, 0)).toBe(series.sampleCount);
-      for (const point of series.annual) {
-        expect(point.minimum).toBeLessThanOrEqual(point.average);
-        expect(point.average).toBeLessThanOrEqual(point.maximum);
-      }
-    }
+describe('location-level river ecology data', () => {
+  it('calculates change from the first and latest samples at one location', () => {
+    const negative = getLocationChangeSummary('mci', mciObservations);
+    expect(negative).toMatchObject({
+      firstDate: '2020-01-15',
+      latestDate: '2024-03-20',
+      firstValue: 120,
+      latestValue: 80,
+      change: -40,
+      direction: 'down',
+      sentiment: 'negative',
+    });
+    expect(getLocationChangeSummary('taxa-richness', richnessObservations)?.sentiment).toBe('positive');
+    expect(getLocationChangeSummary('mci', [['2024-03-20', 80]])).toMatchObject({
+      change: 0,
+      direction: 'flat',
+      sentiment: 'neutral',
+    });
+    expect(getLocationChangeSummary('mci', [])).toBeNull();
   });
 
-  it('assigns sentiment from the observed direction and LAWA guidance', () => {
-    const expected = {
-      mci: 'negative',
-      qmci: 'negative',
-      aspm: 'negative',
-      ept: 'negative',
-      'taxa-richness': 'positive',
-    } as const;
-    for (const series of indicatorSeries) {
-      expect(getChangeSummary(series).sentiment).toBe(expected[series.id]);
-    }
-    expect(getChangeSentiment('up', true)).toBe('positive');
-    expect(getChangeSentiment('down', true)).toBe('negative');
+  it('preserves every observation and its location metadata', () => {
+    const repeated = [...mciObservations, mciObservations[0]];
+    const rows = getObservationRows(testLocation, 'mci', repeated);
+    expect(rows).toHaveLength(5);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(5);
+    expect(rows[0]).toMatchObject({
+      sampleDate: '2020-01-15',
+      value: 120,
+      location: testLocation.name,
+      region: 'Auckland',
+      catchment: 'Anns Creek',
+      agency: 'Auckland Council',
+    });
     expect(getChangeSentiment('down', false)).toBe('positive');
     expect(getChangeSentiment('up', false)).toBe('negative');
-    expect(getChangeSentiment('flat', true)).toBe('neutral');
   });
 });

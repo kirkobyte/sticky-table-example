@@ -1,10 +1,11 @@
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 import json
 import math
 from pathlib import Path
 import re
+import unicodedata
 from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 
@@ -70,9 +71,33 @@ def clean_number(value):
     return int(value) if float(value).is_integer() else value
 
 
-def process_workbook(workbook_path):
-    indicators = {}
-    annual_values = defaultdict(dict)
+def optional_number(value):
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def slugify(value):
+    value = value.replace("'", '').replace('’', '')
+    ascii_value = unicodedata.normalize('NFKD', value).encode('ascii', 'ignore').decode('ascii')
+    return re.sub(r'[^a-z0-9]+', '-', ascii_value.lower()).strip('-')
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+
+
+def process_workbook(workbook_path, output_directory):
+    locations = {}
+    location_indicators = defaultdict(set)
+    series = defaultdict(lambda: defaultdict(list))
+    region_locations = defaultdict(set)
+    region_samples = Counter()
+    observation_keys = set()
+    repeated_date_count = 0
+    invalid_or_missing = 0
     with ZipFile(workbook_path) as archive:
         strings = shared_strings(archive)
         sheets, date_1904 = sheet_targets(archive)
@@ -81,10 +106,7 @@ def process_workbook(workbook_path):
             raise ValueError(f'Missing worksheet: {sheet_name}')
         epoch = datetime(1904, 1, 1) if date_1904 else datetime(1899, 12, 30)
         headers = None
-        indicator_column = None
-        date_column = None
-        value_column = None
-        site_column = None
+        columns = {}
         with archive.open(sheets[sheet_name]) as source:
             for _, element in ET.iterparse(source, events=('end',)):
                 if element.tag != f'{{{MAIN_NS}}}row':
@@ -92,78 +114,107 @@ def process_workbook(workbook_path):
                 values = row_values(element, strings)
                 if headers is None:
                     headers = {value: column for column, value in values.items()}
-                    indicator_column = headers['Indicator']
-                    date_column = headers['SampleDate']
-                    value_column = headers['Value']
-                    site_column = headers['LawaSiteID']
+                    for name in ('Region', 'Agency', 'Catchment', 'LawaSiteID', 'SiteID', 'Latitude', 'Longitude', 'REC_LandCoverType', 'Indicator', 'SampleDate', 'Value'):
+                        columns[name] = headers[name]
                     element.clear()
                     continue
-                indicator = values.get(indicator_column, '')
-                if indicator:
-                    if indicator not in INDICATOR_IDS:
-                        raise ValueError(f'Unmapped indicator: {indicator}')
-                    entry = indicators.setdefault(indicator, {
-                        'id': INDICATOR_IDS[indicator],
-                        'name': indicator,
-                        'sampleCount': 0,
-                        'invalidOrMissing': 0,
-                        'minimum': None,
-                        'maximum': None,
-                        'firstSampleDate': None,
-                        'lastSampleDate': None,
-                        'sites': set(),
-                    })
+                indicator_name = values.get(columns['Indicator'], '')
+                location_id = values.get(columns['LawaSiteID'], '')
+                if indicator_name and location_id:
+                    if indicator_name not in INDICATOR_IDS:
+                        raise ValueError(f'Unmapped indicator: {indicator_name}')
                     try:
-                        sample_date = (epoch + timedelta(days=float(values[date_column]))).date()
-                        value = float(values[value_column])
+                        sample_date = (epoch + timedelta(days=float(values[columns['SampleDate']]))).date()
+                        value = float(values[columns['Value']])
                         if not math.isfinite(value):
                             raise ValueError('Non-finite value')
                     except (KeyError, TypeError, ValueError):
-                        entry['invalidOrMissing'] += 1
+                        invalid_or_missing += 1
                         element.clear()
                         continue
-                    entry['sampleCount'] += 1
-                    entry['minimum'] = value if entry['minimum'] is None else min(entry['minimum'], value)
-                    entry['maximum'] = value if entry['maximum'] is None else max(entry['maximum'], value)
-                    entry['firstSampleDate'] = sample_date if entry['firstSampleDate'] is None else min(entry['firstSampleDate'], sample_date)
-                    entry['lastSampleDate'] = sample_date if entry['lastSampleDate'] is None else max(entry['lastSampleDate'], sample_date)
-                    entry['sites'].add(values.get(site_column, ''))
-                    year = annual_values[indicator].setdefault(sample_date.year, {
-                        'samples': 0,
-                        'sum': 0.0,
-                        'minimum': value,
-                        'maximum': value,
+                    indicator_id = INDICATOR_IDS[indicator_name]
+                    metadata = {
+                        'id': location_id,
+                        'name': values.get(columns['SiteID'], ''),
+                        'region': values.get(columns['Region'], ''),
+                        'agency': values.get(columns['Agency'], ''),
+                        'catchment': values.get(columns['Catchment'], ''),
+                        'latitude': optional_number(values.get(columns['Latitude'])),
+                        'longitude': optional_number(values.get(columns['Longitude'])),
+                        'landCover': values.get(columns['REC_LandCoverType'], ''),
+                    }
+                    if location_id in locations and any(locations[location_id][key] != value for key, value in metadata.items()):
+                        raise ValueError(f'Conflicting metadata for location: {location_id}')
+                    entry = locations.setdefault(location_id, {
+                        **metadata,
+                        'firstSampleDate': sample_date,
+                        'lastSampleDate': sample_date,
+                        'sampleCount': 0,
                     })
-                    year['samples'] += 1
-                    year['sum'] += value
-                    year['minimum'] = min(year['minimum'], value)
-                    year['maximum'] = max(year['maximum'], value)
+                    entry['firstSampleDate'] = min(entry['firstSampleDate'], sample_date)
+                    entry['lastSampleDate'] = max(entry['lastSampleDate'], sample_date)
+                    entry['sampleCount'] += 1
+                    location_indicators[location_id].add(indicator_id)
+                    series[location_id][indicator_id].append([sample_date.isoformat(), clean_number(value)])
+                    region = metadata['region']
+                    region_locations[region].add(location_id)
+                    region_samples[region] += 1
+                    observation_key = (location_id, indicator_id, sample_date.isoformat())
+                    if observation_key in observation_keys:
+                        repeated_date_count += 1
+                    else:
+                        observation_keys.add(observation_key)
                 element.clear()
-    output_indicators = []
-    for indicator, entry in indicators.items():
-        annual = []
-        for year, values in sorted(annual_values[indicator].items()):
-            annual.append({
-                'year': year,
-                'average': round(values['sum'] / values['samples'], 4),
-                'minimum': clean_number(values['minimum']),
-                'maximum': clean_number(values['maximum']),
-                'samples': values['samples'],
-            })
-        output_indicators.append({
-            'id': entry['id'],
-            'name': entry['name'],
-            'sampleCount': entry['sampleCount'],
-            'invalidOrMissing': entry['invalidOrMissing'],
-            'siteCount': len(entry['sites']),
-            'minimum': clean_number(entry['minimum']),
-            'maximum': clean_number(entry['maximum']),
+    regions = sorted(region_locations)
+    region_slugs = {region: slugify(region) for region in regions}
+    if len(set(region_slugs.values())) != len(region_slugs):
+        raise ValueError('Region slugs are not unique')
+    output_directory.mkdir(parents=True, exist_ok=True)
+    for old_file in output_directory.glob('*.json'):
+        old_file.unlink()
+    region_summaries = []
+    for region in regions:
+        slug = region_slugs[region]
+        location_ids = sorted(region_locations[region], key=lambda location_id: (locations[location_id]['name'], location_id))
+        region_series = {}
+        for location_id in location_ids:
+            region_series[location_id] = {
+                indicator_id: sorted(observations, key=lambda observation: observation[0])
+                for indicator_id, observations in sorted(
+                    series[location_id].items(),
+                    key=lambda item: INDICATOR_ORDER.index(item[0]),
+                )
+            }
+        filename = f'{slug}.json'
+        payload = {
+            'region': region,
+            'locationCount': len(location_ids),
+            'sampleCount': region_samples[region],
+            'series': region_series,
+        }
+        write_json(output_directory / filename, payload)
+        region_summaries.append({
+            'name': region,
+            'slug': slug,
+            'file': filename,
+            'locationCount': len(location_ids),
+            'sampleCount': region_samples[region],
+        })
+    index_locations = []
+    for location_id, entry in locations.items():
+        slug = region_slugs[entry['region']]
+        index_locations.append({
+            **entry,
             'firstSampleDate': entry['firstSampleDate'].isoformat(),
             'lastSampleDate': entry['lastSampleDate'].isoformat(),
-            'annual': annual,
+            'regionSlug': slug,
+            'dataFile': f'{slug}.json',
+            'indicatorIds': sorted(location_indicators[location_id], key=INDICATOR_ORDER.index),
         })
-    output_indicators.sort(key=lambda item: INDICATOR_ORDER.index(item['id']))
-    return {
+    index_locations.sort(key=lambda location: (location['region'], location['name'], location['id']))
+    observation_count = sum(len(observations) for location_series in series.values() for observations in location_series.values())
+    series_count = sum(len(location_series) for location_series in series.values())
+    index = {
         'source': {
             'name': 'LAWA river ecology monitoring data',
             'workbook': workbook_path.name,
@@ -173,28 +224,37 @@ def process_workbook(workbook_path):
             'license': 'Creative Commons Attribution 4.0 International',
             'licenseUrl': 'https://creativecommons.org/licenses/by/4.0/',
             'attribution': 'Data sourced from LAWA (Land, Air, Water Aotearoa) and LAWA partner agencies.',
-            'modification': 'Annual unweighted aggregates calculated across all monitoring sites; no quality-code filtering applied.',
+            'modification': 'Raw numeric observations grouped by location and indicator and sharded by region; no temporal or spatial aggregation and no quality-code filtering. Repeated location/indicator/date records are preserved.',
+            'locationCount': len(locations),
+            'seriesCount': series_count,
+            'observationCount': observation_count,
+            'repeatedDateCount': repeated_date_count,
+            'invalidOrMissing': invalid_or_missing,
         },
-        'indicators': output_indicators,
+        'regions': region_summaries,
+        'locations': index_locations,
     }
+    write_json(output_directory / 'index.json', index)
+    return index
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Aggregate LAWA indicator values by year.')
+    parser = argparse.ArgumentParser(description='Group LAWA observations into per-location time series.')
     parser.add_argument('workbook', type=Path)
-    parser.add_argument('--output', type=Path, default=Path('src/data/river-ecology.json'))
+    parser.add_argument('--output', type=Path, default=Path('public/data/river-ecology'))
     args = parser.parse_args()
-    result = process_workbook(args.workbook)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    for indicator in result['indicators']:
-        annual = indicator['annual']
-        print(
-            f"{indicator['id']}: {indicator['sampleCount']} rows, "
-            f"{annual[0]['year']}-{annual[-1]['year']}, "
-            f"range {indicator['minimum']}-{indicator['maximum']}, "
-            f"{len(annual)} annual points"
-        )
+    result = process_workbook(args.workbook, args.output)
+    source = result['source']
+    print(
+        f"Processed {source['observationCount']} observations at {source['locationCount']} locations "
+        f"into {source['seriesCount']} location-indicator series across {len(result['regions'])} regions."
+    )
+    print(f"Repeated location/indicator/date records preserved: {source['repeatedDateCount']}")
+    print(f"Invalid or missing records skipped: {source['invalidOrMissing']}")
+    for region in result['regions']:
+        path = args.output / region['file']
+        print(f"{region['name']}: {region['locationCount']} locations, {region['sampleCount']} observations, {path.stat().st_size // 1024} KiB")
+    print(f"Index: {(args.output / 'index.json').stat().st_size // 1024} KiB")
     print(f'Wrote {args.output}')
 
 
