@@ -1,0 +1,850 @@
+{
+  "source": {
+    "name": "LAWA river ecology monitoring data",
+    "workbook": "lawa-river-ecology-monitoring-data_27oct2026.xlsx",
+    "published": "2026-10-27",
+    "url": "https://www.lawa.org.nz/explore-data/river-quality",
+    "factsheet": "https://www.lawa.org.nz/learn/factsheets/benthic-macroinvertebrates",
+    "license": "Creative Commons Attribution 4.0 International",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Data sourced from LAWA (Land, Air, Water Aotearoa) and LAWA partner agencies.",
+    "modification": "Annual unweighted aggregates calculated across all monitoring sites; no quality-code filtering applied."
+  },
+  "indicators": [
+    {
+      "id": "mci",
+      "name": "Macroinvertebrate Community Index (MCI)",
+      "sampleCount": 19732,
+      "invalidOrMissing": 0,
+      "siteCount": 1198,
+      "minimum": 0,
+      "maximum": 168,
+      "firstSampleDate": "2004-01-01",
+      "lastSampleDate": "2025-12-12",
+      "annual": [
+        {
+          "year": 2004,
+          "average": 106.9919,
+          "minimum": 38,
+          "maximum": 163,
+          "samples": 620
+        },
+        {
+          "year": 2005,
+          "average": 109.1242,
+          "minimum": 40,
+          "maximum": 164,
+          "samples": 620
+        },
+        {
+          "year": 2006,
+          "average": 103.9078,
+          "minimum": 49,
+          "maximum": 161,
+          "samples": 477
+        },
+        {
+          "year": 2007,
+          "average": 107.3973,
+          "minimum": 47,
+          "maximum": 162,
+          "samples": 735
+        },
+        {
+          "year": 2008,
+          "average": 104.4635,
+          "minimum": 39,
+          "maximum": 153,
+          "samples": 712
+        },
+        {
+          "year": 2009,
+          "average": 105.5893,
+          "minimum": 40,
+          "maximum": 163,
+          "samples": 616
+        },
+        {
+          "year": 2010,
+          "average": 106.1925,
+          "minimum": 50,
+          "maximum": 154,
+          "samples": 743
+        },
+        {
+          "year": 2011,
+          "average": 105.8534,
+          "minimum": 42,
+          "maximum": 160,
+          "samples": 655
+        },
+        {
+          "year": 2012,
+          "average": 107.064,
+          "minimum": 45,
+          "maximum": 168,
+          "samples": 860
+        },
+        {
+          "year": 2013,
+          "average": 104.9158,
+          "minimum": 39,
+          "maximum": 156,
+          "samples": 831
+        },
+        {
+          "year": 2014,
+          "average": 103.7742,
+          "minimum": 41,
+          "maximum": 153,
+          "samples": 908
+        },
+        {
+          "year": 2015,
+          "average": 103.1843,
+          "minimum": 43,
+          "maximum": 153,
+          "samples": 1031
+        },
+        {
+          "year": 2016,
+          "average": 100.9221,
+          "minimum": 33,
+          "maximum": 157,
+          "samples": 975
+        },
+        {
+          "year": 2017,
+          "average": 103.6356,
+          "minimum": 43,
+          "maximum": 157,
+          "samples": 1125
+        },
+        {
+          "year": 2018,
+          "average": 103.8233,
+          "minimum": 39,
+          "maximum": 149,
+          "samples": 945
+        },
+        {
+          "year": 2019,
+          "average": 101.9916,
+          "minimum": 36,
+          "maximum": 153,
+          "samples": 1193
+        },
+        {
+          "year": 2020,
+          "average": 99.6459,
+          "minimum": 38,
+          "maximum": 163,
+          "samples": 1254
+        },
+        {
+          "year": 2021,
+          "average": 101.2265,
+          "minimum": 43,
+          "maximum": 156,
+          "samples": 1126
+        },
+        {
+          "year": 2022,
+          "average": 102.1024,
+          "minimum": 35,
+          "maximum": 160,
+          "samples": 1162
+        },
+        {
+          "year": 2023,
+          "average": 102.4942,
+          "minimum": 0,
+          "maximum": 160,
+          "samples": 1299
+        },
+        {
+          "year": 2024,
+          "average": 100.4189,
+          "minimum": 34,
+          "maximum": 150,
+          "samples": 1079
+        },
+        {
+          "year": 2025,
+          "average": 100.893,
+          "minimum": 37,
+          "maximum": 145,
+          "samples": 766
+        }
+      ]
+    },
+    {
+      "id": "qmci",
+      "name": "Quantitative Macroinvertebrate Community Index (QMCI)",
+      "sampleCount": 14845,
+      "invalidOrMissing": 0,
+      "siteCount": 1062,
+      "minimum": 0,
+      "maximum": 9.2,
+      "firstSampleDate": "2004-01-01",
+      "lastSampleDate": "2025-12-12",
+      "annual": [
+        {
+          "year": 2004,
+          "average": 5.2724,
+          "minimum": 1.5,
+          "maximum": 8.8,
+          "samples": 434
+        },
+        {
+          "year": 2005,
+          "average": 5.7241,
+          "minimum": 1.4,
+          "maximum": 9.2,
+          "samples": 415
+        },
+        {
+          "year": 2006,
+          "average": 5.147,
+          "minimum": 1.3,
+          "maximum": 8.6,
+          "samples": 313
+        },
+        {
+          "year": 2007,
+          "average": 5.6465,
+          "minimum": 1.5,
+          "maximum": 8.6,
+          "samples": 493
+        },
+        {
+          "year": 2008,
+          "average": 5.0119,
+          "minimum": 1.6,
+          "maximum": 8.4,
+          "samples": 463
+        },
+        {
+          "year": 2009,
+          "average": 5.3446,
+          "minimum": 1.4,
+          "maximum": 8.7,
+          "samples": 325
+        },
+        {
+          "year": 2010,
+          "average": 5.2127,
+          "minimum": 1.6,
+          "maximum": 8.4,
+          "samples": 458
+        },
+        {
+          "year": 2011,
+          "average": 5.3682,
+          "minimum": 1.2,
+          "maximum": 8.4,
+          "samples": 421
+        },
+        {
+          "year": 2012,
+          "average": 5.423,
+          "minimum": 1.4,
+          "maximum": 9.1,
+          "samples": 530
+        },
+        {
+          "year": 2013,
+          "average": 5.2431,
+          "minimum": 1.6,
+          "maximum": 8.8,
+          "samples": 562
+        },
+        {
+          "year": 2014,
+          "average": 4.9833,
+          "minimum": 1.1,
+          "maximum": 8.8,
+          "samples": 665
+        },
+        {
+          "year": 2015,
+          "average": 4.8143,
+          "minimum": 0.6,
+          "maximum": 8.2,
+          "samples": 749
+        },
+        {
+          "year": 2016,
+          "average": 4.767,
+          "minimum": 0.9,
+          "maximum": 8.8,
+          "samples": 763
+        },
+        {
+          "year": 2017,
+          "average": 4.983,
+          "minimum": 1.5,
+          "maximum": 8.7,
+          "samples": 867
+        },
+        {
+          "year": 2018,
+          "average": 5.1546,
+          "minimum": 1.4,
+          "maximum": 8.4,
+          "samples": 736
+        },
+        {
+          "year": 2019,
+          "average": 5.1211,
+          "minimum": 1.3,
+          "maximum": 8.6,
+          "samples": 922
+        },
+        {
+          "year": 2020,
+          "average": 4.8405,
+          "minimum": 1,
+          "maximum": 8.3,
+          "samples": 1046
+        },
+        {
+          "year": 2021,
+          "average": 4.9874,
+          "minimum": 0.9,
+          "maximum": 9,
+          "samples": 920
+        },
+        {
+          "year": 2022,
+          "average": 5.0043,
+          "minimum": 1,
+          "maximum": 8.3,
+          "samples": 993
+        },
+        {
+          "year": 2023,
+          "average": 5.1013,
+          "minimum": 0,
+          "maximum": 8.4,
+          "samples": 1158
+        },
+        {
+          "year": 2024,
+          "average": 4.8385,
+          "minimum": 0.4,
+          "maximum": 8.7,
+          "samples": 963
+        },
+        {
+          "year": 2025,
+          "average": 4.9513,
+          "minimum": 0.5,
+          "maximum": 8.4,
+          "samples": 649
+        }
+      ]
+    },
+    {
+      "id": "aspm",
+      "name": "Average Score per Metric (ASPM)",
+      "sampleCount": 18013,
+      "invalidOrMissing": 0,
+      "siteCount": 1171,
+      "minimum": 0,
+      "maximum": 0.83,
+      "firstSampleDate": "2004-01-01",
+      "lastSampleDate": "2025-12-12",
+      "annual": [
+        {
+          "year": 2004,
+          "average": 0.4173,
+          "minimum": 0.08,
+          "maximum": 0.78,
+          "samples": 537
+        },
+        {
+          "year": 2005,
+          "average": 0.4499,
+          "minimum": 0.07,
+          "maximum": 0.81,
+          "samples": 518
+        },
+        {
+          "year": 2006,
+          "average": 0.4178,
+          "minimum": 0.09,
+          "maximum": 0.8,
+          "samples": 402
+        },
+        {
+          "year": 2007,
+          "average": 0.4594,
+          "minimum": 0.09,
+          "maximum": 0.79,
+          "samples": 637
+        },
+        {
+          "year": 2008,
+          "average": 0.4144,
+          "minimum": 0.06,
+          "maximum": 0.77,
+          "samples": 604
+        },
+        {
+          "year": 2009,
+          "average": 0.4374,
+          "minimum": 0.07,
+          "maximum": 0.79,
+          "samples": 497
+        },
+        {
+          "year": 2010,
+          "average": 0.4417,
+          "minimum": 0.08,
+          "maximum": 0.77,
+          "samples": 629
+        },
+        {
+          "year": 2011,
+          "average": 0.4476,
+          "minimum": 0.09,
+          "maximum": 0.83,
+          "samples": 568
+        },
+        {
+          "year": 2012,
+          "average": 0.4579,
+          "minimum": 0.08,
+          "maximum": 0.82,
+          "samples": 707
+        },
+        {
+          "year": 2013,
+          "average": 0.4493,
+          "minimum": 0.08,
+          "maximum": 0.82,
+          "samples": 737
+        },
+        {
+          "year": 2014,
+          "average": 0.4282,
+          "minimum": 0.07,
+          "maximum": 0.79,
+          "samples": 835
+        },
+        {
+          "year": 2015,
+          "average": 0.418,
+          "minimum": 0.07,
+          "maximum": 0.78,
+          "samples": 932
+        },
+        {
+          "year": 2016,
+          "average": 0.4067,
+          "minimum": 0.06,
+          "maximum": 0.76,
+          "samples": 917
+        },
+        {
+          "year": 2017,
+          "average": 0.4289,
+          "minimum": 0.08,
+          "maximum": 0.81,
+          "samples": 1047
+        },
+        {
+          "year": 2018,
+          "average": 0.4403,
+          "minimum": 0.07,
+          "maximum": 0.83,
+          "samples": 918
+        },
+        {
+          "year": 2019,
+          "average": 0.4264,
+          "minimum": 0.06,
+          "maximum": 0.77,
+          "samples": 1105
+        },
+        {
+          "year": 2020,
+          "average": 0.4015,
+          "minimum": 0.06,
+          "maximum": 0.78,
+          "samples": 1176
+        },
+        {
+          "year": 2021,
+          "average": 0.4074,
+          "minimum": 0.07,
+          "maximum": 0.81,
+          "samples": 1046
+        },
+        {
+          "year": 2022,
+          "average": 0.4179,
+          "minimum": 0.06,
+          "maximum": 0.79,
+          "samples": 1135
+        },
+        {
+          "year": 2023,
+          "average": 0.4289,
+          "minimum": 0,
+          "maximum": 0.8,
+          "samples": 1272
+        },
+        {
+          "year": 2024,
+          "average": 0.4153,
+          "minimum": 0.06,
+          "maximum": 0.79,
+          "samples": 1053
+        },
+        {
+          "year": 2025,
+          "average": 0.4123,
+          "minimum": 0.06,
+          "maximum": 0.77,
+          "samples": 741
+        }
+      ]
+    },
+    {
+      "id": "ept",
+      "name": "Percentage EPT taxa",
+      "sampleCount": 19005,
+      "invalidOrMissing": 0,
+      "siteCount": 1197,
+      "minimum": 0,
+      "maximum": 100,
+      "firstSampleDate": "2004-01-01",
+      "lastSampleDate": "2025-12-12",
+      "annual": [
+        {
+          "year": 2004,
+          "average": 44.4547,
+          "minimum": 0,
+          "maximum": 83,
+          "samples": 596
+        },
+        {
+          "year": 2005,
+          "average": 45.9062,
+          "minimum": 0,
+          "maximum": 100,
+          "samples": 597
+        },
+        {
+          "year": 2006,
+          "average": 41.3106,
+          "minimum": 0,
+          "maximum": 80,
+          "samples": 454
+        },
+        {
+          "year": 2007,
+          "average": 45.6141,
+          "minimum": 0,
+          "maximum": 100,
+          "samples": 710
+        },
+        {
+          "year": 2008,
+          "average": 42.0468,
+          "minimum": 0,
+          "maximum": 78,
+          "samples": 727
+        },
+        {
+          "year": 2009,
+          "average": 42.315,
+          "minimum": 0,
+          "maximum": 87,
+          "samples": 638
+        },
+        {
+          "year": 2010,
+          "average": 43.4182,
+          "minimum": 0,
+          "maximum": 88,
+          "samples": 758
+        },
+        {
+          "year": 2011,
+          "average": 42.9586,
+          "minimum": 0,
+          "maximum": 79,
+          "samples": 677
+        },
+        {
+          "year": 2012,
+          "average": 43.9125,
+          "minimum": 0,
+          "maximum": 83,
+          "samples": 846
+        },
+        {
+          "year": 2013,
+          "average": 41.5907,
+          "minimum": 0,
+          "maximum": 80,
+          "samples": 860
+        },
+        {
+          "year": 2014,
+          "average": 41.783,
+          "minimum": 0,
+          "maximum": 77,
+          "samples": 834
+        },
+        {
+          "year": 2015,
+          "average": 41.2053,
+          "minimum": 0,
+          "maximum": 80,
+          "samples": 906
+        },
+        {
+          "year": 2016,
+          "average": 38.992,
+          "minimum": 0,
+          "maximum": 77,
+          "samples": 880
+        },
+        {
+          "year": 2017,
+          "average": 41.7279,
+          "minimum": 0,
+          "maximum": 83,
+          "samples": 1051
+        },
+        {
+          "year": 2018,
+          "average": 41.9093,
+          "minimum": 0,
+          "maximum": 79,
+          "samples": 871
+        },
+        {
+          "year": 2019,
+          "average": 40.2757,
+          "minimum": 0,
+          "maximum": 81,
+          "samples": 1117
+        },
+        {
+          "year": 2020,
+          "average": 38.2937,
+          "minimum": 0,
+          "maximum": 79,
+          "samples": 1168
+        },
+        {
+          "year": 2021,
+          "average": 39.9971,
+          "minimum": 0,
+          "maximum": 100,
+          "samples": 1038
+        },
+        {
+          "year": 2022,
+          "average": 39.865,
+          "minimum": 0,
+          "maximum": 100,
+          "samples": 1163
+        },
+        {
+          "year": 2023,
+          "average": 40.9662,
+          "minimum": 0,
+          "maximum": 100,
+          "samples": 1300
+        },
+        {
+          "year": 2024,
+          "average": 39.6114,
+          "minimum": 0,
+          "maximum": 100,
+          "samples": 1073
+        },
+        {
+          "year": 2025,
+          "average": 38.695,
+          "minimum": 0,
+          "maximum": 90,
+          "samples": 741
+        }
+      ]
+    },
+    {
+      "id": "taxa-richness",
+      "name": "Taxa Richness",
+      "sampleCount": 19996,
+      "invalidOrMissing": 0,
+      "siteCount": 1200,
+      "minimum": 0,
+      "maximum": 52,
+      "firstSampleDate": "2004-01-01",
+      "lastSampleDate": "2025-12-12",
+      "annual": [
+        {
+          "year": 2004,
+          "average": 16.6806,
+          "minimum": 2,
+          "maximum": 36,
+          "samples": 620
+        },
+        {
+          "year": 2005,
+          "average": 17.8726,
+          "minimum": 1,
+          "maximum": 40,
+          "samples": 620
+        },
+        {
+          "year": 2006,
+          "average": 18.4958,
+          "minimum": 3,
+          "maximum": 37,
+          "samples": 478
+        },
+        {
+          "year": 2007,
+          "average": 18.2976,
+          "minimum": 1,
+          "maximum": 38,
+          "samples": 736
+        },
+        {
+          "year": 2008,
+          "average": 19.0186,
+          "minimum": 1,
+          "maximum": 44,
+          "samples": 751
+        },
+        {
+          "year": 2009,
+          "average": 18.8431,
+          "minimum": 2,
+          "maximum": 44,
+          "samples": 663
+        },
+        {
+          "year": 2010,
+          "average": 19.9923,
+          "minimum": 3,
+          "maximum": 43,
+          "samples": 783
+        },
+        {
+          "year": 2011,
+          "average": 19.8447,
+          "minimum": 3,
+          "maximum": 41,
+          "samples": 702
+        },
+        {
+          "year": 2012,
+          "average": 19.8805,
+          "minimum": 3,
+          "maximum": 45,
+          "samples": 870
+        },
+        {
+          "year": 2013,
+          "average": 21.9673,
+          "minimum": 5,
+          "maximum": 45,
+          "samples": 887
+        },
+        {
+          "year": 2014,
+          "average": 22.4788,
+          "minimum": 4,
+          "maximum": 48,
+          "samples": 919
+        },
+        {
+          "year": 2015,
+          "average": 21.5653,
+          "minimum": 1,
+          "maximum": 42,
+          "samples": 1033
+        },
+        {
+          "year": 2016,
+          "average": 22.334,
+          "minimum": 2,
+          "maximum": 48,
+          "samples": 976
+        },
+        {
+          "year": 2017,
+          "average": 23.4014,
+          "minimum": 3,
+          "maximum": 44,
+          "samples": 1126
+        },
+        {
+          "year": 2018,
+          "average": 23.2463,
+          "minimum": 1,
+          "maximum": 45,
+          "samples": 946
+        },
+        {
+          "year": 2019,
+          "average": 22.5595,
+          "minimum": 2,
+          "maximum": 47,
+          "samples": 1194
+        },
+        {
+          "year": 2020,
+          "average": 22.8781,
+          "minimum": 1,
+          "maximum": 51,
+          "samples": 1255
+        },
+        {
+          "year": 2021,
+          "average": 22.397,
+          "minimum": 4,
+          "maximum": 52,
+          "samples": 1126
+        },
+        {
+          "year": 2022,
+          "average": 22.0635,
+          "minimum": 3,
+          "maximum": 49,
+          "samples": 1165
+        },
+        {
+          "year": 2023,
+          "average": 21.7487,
+          "minimum": 0,
+          "maximum": 46,
+          "samples": 1301
+        },
+        {
+          "year": 2024,
+          "average": 22.5955,
+          "minimum": 5,
+          "maximum": 47,
+          "samples": 1078
+        },
+        {
+          "year": 2025,
+          "average": 22.9061,
+          "minimum": 2,
+          "maximum": 49,
+          "samples": 767
+        }
+      ]
+    }
+  ]
+}

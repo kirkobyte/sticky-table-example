@@ -19,62 +19,63 @@ const getCell = (container: HTMLElement, columnId: string) => {
 };
 
 describe('StickyTable', () => {
-  it('applies sticky positioning and offsets to initially pinned columns', () => {
+  it('renders annual data with sticky positioning for initially pinned columns', () => {
     const { container } = render(() => <StickyTable />);
 
-    const nameHeader = getHeader(container, 'name');
-    expect(nameHeader.dataset.pinned).toBe('left');
-    expect(nameHeader.style.position).toBe('sticky');
-    expect(nameHeader.style.top).toBe('0px');
-    expect(nameHeader.style.left).toBe('0px');
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(110);
+    const indicatorHeader = getHeader(container, 'indicator');
+    expect(indicatorHeader.dataset.pinned).toBe('left');
+    expect(indicatorHeader.style.position).toBe('sticky');
+    expect(indicatorHeader.style.top).toBe('0px');
+    expect(indicatorHeader.style.left).toBe('0px');
 
-    const statusHeader = getHeader(container, 'status');
-    expect(statusHeader.dataset.pinned).toBe('right');
-    expect(statusHeader.style.position).toBe('sticky');
-    expect(statusHeader.style.right).toBe('0px');
+    const averageHeader = getHeader(container, 'average');
+    expect(averageHeader.dataset.pinned).toBe('right');
+    expect(averageHeader.style.position).toBe('sticky');
+    expect(averageHeader.style.right).toBe('0px');
 
-    expect(getCell(container, 'name').style.position).toBe('sticky');
-    expect(getCell(container, 'name').style.left).toBe('0px');
-    expect(getCell(container, 'status').style.position).toBe('sticky');
-    expect(getCell(container, 'status').style.right).toBe('0px');
-    expect(getCell(container, 'role').style.position).toBe('relative');
+    expect(getCell(container, 'indicator').style.position).toBe('sticky');
+    expect(getCell(container, 'indicator').style.left).toBe('0px');
+    expect(getCell(container, 'average').style.position).toBe('sticky');
+    expect(getCell(container, 'average').style.right).toBe('0px');
+    expect(getCell(container, 'year').style.position).toBe('relative');
   });
 
-  it('pins, unpins, and resets columns from the header menus', async () => {
+  it('pins, unpins, and resets indicator columns from the header menus', async () => {
     const { container } = render(() => <StickyTable />);
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Role column' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Year column' }), {
       target: { value: 'left' },
     });
 
-    await waitFor(() => expect(getHeader(container, 'role').dataset.pinned).toBe('left'));
-    expect(getHeader(container, 'role').style.left).toBe('190px');
-    expect(getCell(container, 'role').style.position).toBe('sticky');
-    expect(getCell(container, 'role').style.left).toBe('190px');
+    await waitFor(() => expect(getHeader(container, 'year').dataset.pinned).toBe('left'));
+    expect(getHeader(container, 'year').style.left).toBe('260px');
+    expect(getCell(container, 'year').style.position).toBe('sticky');
+    expect(getCell(container, 'year').style.left).toBe('260px');
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Role column' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Year column' }), {
       target: { value: 'none' },
     });
 
-    await waitFor(() => expect(getHeader(container, 'role').dataset.pinned).toBe('center'));
-    expect(getHeader(container, 'role').style.left).toBe('');
-    expect(getCell(container, 'role').style.position).toBe('relative');
+    await waitFor(() => expect(getHeader(container, 'year').dataset.pinned).toBe('center'));
+    expect(getHeader(container, 'year').style.left).toBe('');
+    expect(getCell(container, 'year').style.position).toBe('relative');
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Department column' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Pin Samples column' }), {
       target: { value: 'right' },
     });
 
-    await waitFor(() => expect(getHeader(container, 'department').dataset.pinned).toBe('right'));
-    expect(getHeader(container, 'status').style.right).toBe('160px');
-    expect(getHeader(container, 'department').style.right).toBe('0px');
-    expect(getCell(container, 'department').style.position).toBe('sticky');
+    await waitFor(() => expect(getHeader(container, 'samples').dataset.pinned).toBe('right'));
+    expect(getHeader(container, 'average').style.right).toBe('140px');
+    expect(getHeader(container, 'samples').style.right).toBe('0px');
+    expect(getCell(container, 'samples').style.position).toBe('sticky');
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset pins' }));
 
     await waitFor(() => {
-      expect(getHeader(container, 'name').dataset.pinned).toBe('left');
-      expect(getHeader(container, 'status').dataset.pinned).toBe('right');
-      expect(getHeader(container, 'department').dataset.pinned).toBe('center');
+      expect(getHeader(container, 'indicator').dataset.pinned).toBe('left');
+      expect(getHeader(container, 'average').dataset.pinned).toBe('right');
+      expect(getHeader(container, 'samples').dataset.pinned).toBe('center');
     });
   });
 });

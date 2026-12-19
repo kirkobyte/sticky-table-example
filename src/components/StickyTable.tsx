@@ -8,58 +8,60 @@ import {
   type ColumnPinningState,
   type Header,
 } from '@tanstack/solid-table';
-import { employees, type Employee, type EmployeeStatus } from '../data/employees';
+import { annualRows, formatIndicatorValue, type IndicatorAnnualRow } from '../data/riverEcology';
 
-const columns: ColumnDef<Employee>[] = [
-  { accessorKey: 'id', header: 'ID', size: 80 },
-  { accessorKey: 'name', header: 'Name', size: 190 },
-  { accessorKey: 'role', header: 'Role', size: 180 },
-  { accessorKey: 'department', header: 'Department', size: 160 },
-  { accessorKey: 'location', header: 'Location', size: 140 },
-  { accessorKey: 'email', header: 'Email', size: 230 },
+const columns: ColumnDef<IndicatorAnnualRow>[] = [
   {
-    accessorKey: 'status',
-    header: 'Status',
-    size: 130,
-    cell: ({ getValue }) => {
-      const status = getValue<EmployeeStatus>();
-      return <span class={`status-badge status-${status.toLowerCase()}`}>{status}</span>;
-    },
+    accessorKey: 'indicator',
+    header: 'Indicator',
+    size: 260,
+    cell: ({ row }) => <span title={row.original.fullName}>{row.original.indicator}</span>,
   },
-  { accessorKey: 'projects', header: 'Projects', size: 110 },
-  { accessorKey: 'openTasks', header: 'Open tasks', size: 120 },
+  { accessorKey: 'year', header: 'Year', size: 110 },
   {
-    accessorKey: 'utilization',
-    header: 'Utilization',
+    accessorKey: 'average',
+    header: 'Annual average',
     size: 170,
-    cell: ({ getValue }) => {
-      const value = getValue<number>();
-      return (
-        <div class="utilization-cell">
-          <div class="utilization-track" aria-hidden="true">
-            <div class="utilization-bar" style={{ width: `${value}%` }} />
-          </div>
-          <span>{value}%</span>
-        </div>
-      );
-    },
+    cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
   },
-  { accessorKey: 'startDate', header: 'Start date', size: 140 },
-  { accessorKey: 'manager', header: 'Manager', size: 170 },
+  {
+    accessorKey: 'minimum',
+    header: 'Observed minimum',
+    size: 170,
+    cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
+  },
+  {
+    accessorKey: 'maximum',
+    header: 'Observed maximum',
+    size: 170,
+    cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
+  },
+  {
+    accessorKey: 'spread',
+    header: 'Spread (max − min)',
+    size: 170,
+    cell: ({ getValue, row }) => formatIndicatorValue(getValue<number>(), row.original.indicatorId),
+  },
+  {
+    accessorKey: 'samples',
+    header: 'Samples',
+    size: 140,
+    cell: ({ getValue }) => getValue<number>().toLocaleString('en-NZ'),
+  },
 ];
 
 const initialColumnPinning = (): ColumnPinningState => ({
-  left: ['name'],
-  right: ['status'],
+  left: ['indicator'],
+  right: ['average'],
 });
 
-type EmployeeColumn = Column<Employee, unknown>;
-type EmployeeHeader = Header<Employee, unknown>;
+type IndicatorColumn = Column<IndicatorAnnualRow, unknown>;
+type IndicatorHeader = Header<IndicatorAnnualRow, unknown>;
 
 export default function StickyTable() {
   const [columnPinning, setColumnPinning] = createSignal<ColumnPinningState>(initialColumnPinning());
   const table = createSolidTable({
-    data: employees,
+    data: annualRows,
     columns,
     state: {
       get columnPinning() {
@@ -71,7 +73,7 @@ export default function StickyTable() {
     enableColumnPinning: true,
   });
 
-  const getColumnStyle = (column: EmployeeColumn, isHeader = false): JSX.CSSProperties => {
+  const getColumnStyle = (column: IndicatorColumn, isHeader = false): JSX.CSSProperties => {
     const pinned = column.getIsPinned();
     return {
       position: isHeader || pinned ? 'sticky' : 'relative',
@@ -82,17 +84,17 @@ export default function StickyTable() {
     };
   };
 
-  const getColumnClass = (column: EmployeeColumn) => {
+  const getColumnClass = (column: IndicatorColumn) => {
     const pinned = column.getIsPinned();
     return pinned ? `pinned-column pinned-${pinned}` : '';
   };
 
-  const getHeaderLabel = (header: EmployeeHeader) => {
+  const getHeaderLabel = (header: IndicatorHeader) => {
     const label = header.column.columnDef.header;
     return typeof label === 'string' ? label : header.column.id;
   };
 
-  const pinColumn = (column: EmployeeColumn, value: string) => {
+  const pinColumn = (column: IndicatorColumn, value: string) => {
     if (value === 'left' || value === 'right') {
       column.pin(value);
       return;
@@ -101,19 +103,19 @@ export default function StickyTable() {
   };
 
   return (
-    <section class="table-card" aria-labelledby="employee-table-title">
+    <section class="table-card" aria-labelledby="indicator-table-title">
       <div class="table-toolbar">
         <div>
-          <h2 id="employee-table-title">Employee directory</h2>
-          <p>Use the pin menu in any header. Scroll horizontally or vertically to see the sticky columns and header in action.</p>
+          <h2 id="indicator-table-title">Annual indicator summaries</h2>
+          <p>Exact values behind the charts. Use any header's pin menu, then scroll horizontally or vertically to keep selected columns and the header in view.</p>
         </div>
         <button type="button" class="reset-button" onClick={() => setColumnPinning(initialColumnPinning())}>
           Reset pins
         </button>
       </div>
-      <div class="table-scroll" role="region" aria-label="Scrollable employee table" tabIndex={0}>
+      <div class="table-scroll" role="region" aria-label="Scrollable annual indicator summary table" tabIndex={0}>
         <table class="sticky-table" style={{ width: `${table.getTotalSize()}px` }}>
-          <caption class="sr-only">Employees with columns that can be pinned to either side of the table</caption>
+          <caption class="sr-only">Annual average, observed minimum, observed maximum, spread, and sample count for each river ecology indicator</caption>
           <thead>
             <For each={table.getHeaderGroups()}>
               {(headerGroup) => (
@@ -176,7 +178,8 @@ export default function StickyTable() {
       <div class="table-status" aria-live="polite">
         <span>{table.getLeftLeafColumns().length} pinned left</span>
         <span>{table.getRightLeafColumns().length} pinned right</span>
-        <span>{table.getRowModel().rows.length} employees</span>
+        <span>{table.getRowModel().rows.length} annual rows</span>
+        <span>2004–2025</span>
       </div>
     </section>
   );
