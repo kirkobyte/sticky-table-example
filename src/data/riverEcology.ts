@@ -56,22 +56,6 @@ export interface RegionSeriesData {
   series: Record<string, LocationSeries>;
 }
 
-export interface LocationObservationRow {
-  id: string;
-  sampleDate: string;
-  indicatorId: IndicatorId;
-  indicator: string;
-  value: number;
-  locationId: string;
-  location: string;
-  region: string;
-  catchment: string;
-  agency: string;
-  landCover: string;
-  latitude: number | null;
-  longitude: number | null;
-}
-
 export type ChangeDirection = 'up' | 'down' | 'flat';
 
 export interface ChangeSummary {
@@ -83,6 +67,27 @@ export interface ChangeSummary {
   percentChange: number | null;
   direction: ChangeDirection;
   sentiment: Sentiment;
+}
+
+export interface LocationIndicatorRow {
+  id: string;
+  locationId: string;
+  location: string;
+  region: string;
+  catchment: string;
+  agency: string;
+  landCover: string;
+  indicatorId: IndicatorId;
+  indicator: string;
+  observations: IndicatorObservation[];
+  firstDate: string;
+  latestDate: string;
+  firstValue: number;
+  latestValue: number;
+  minimum: number;
+  maximum: number;
+  sampleCount: number;
+  change: ChangeSummary;
 }
 
 export function getChangeSentiment(direction: ChangeDirection, higherIsBetter: boolean): Sentiment {
@@ -113,22 +118,32 @@ export function getLocationChangeSummary(indicatorId: IndicatorId, observations:
   };
 }
 
-export function getObservationRows(location: LocationSummary, indicatorId: IndicatorId, observations: IndicatorObservation[]): LocationObservationRow[] {
-  return observations.map((observation, index) => ({
-    id: `${location.id}-${indicatorId}-${index}`,
-    sampleDate: observation[0],
-    indicatorId,
-    indicator: indicatorMeta[indicatorId].shortName,
-    value: observation[1],
+export function getLocationIndicatorRow(location: LocationSummary, indicatorId: IndicatorId, observations: IndicatorObservation[]): LocationIndicatorRow | null {
+  const change = getLocationChangeSummary(indicatorId, observations);
+  if (!change) {
+    return null;
+  }
+  const values = observations.map((observation) => observation[1]);
+  return {
+    id: `${location.id}-${indicatorId}`,
     locationId: location.id,
     location: location.name,
     region: location.region,
     catchment: location.catchment,
     agency: location.agency,
     landCover: location.landCover,
-    latitude: location.latitude,
-    longitude: location.longitude,
-  }));
+    indicatorId,
+    indicator: indicatorMeta[indicatorId].shortName,
+    observations: [...observations],
+    firstDate: change.firstDate,
+    latestDate: change.latestDate,
+    firstValue: change.firstValue,
+    latestValue: change.latestValue,
+    minimum: Math.min(...values),
+    maximum: Math.max(...values),
+    sampleCount: observations.length,
+    change,
+  };
 }
 
 export function formatIndicatorValue(value: number, indicatorId: IndicatorId) {

@@ -1,11 +1,8 @@
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount, untrack } from 'solid-js';
-import IndicatorCard from './components/IndicatorCard';
 import StickyTable from './components/StickyTable';
 import { indicatorIds, indicatorMeta, type IndicatorId } from './data/indicatorMeta';
 import {
-  getLocationChangeSummary,
-  getObservationRows,
-  type IndicatorObservation,
+  getLocationIndicatorRow,
   type LocationIndex,
   type RegionSeriesData,
 } from './data/riverEcology';
@@ -88,11 +85,14 @@ export default function App() {
     if (!region) {
       return [];
     }
-    return visibleLocations().flatMap((location) => getObservationRows(
-      location,
-      indicatorId,
-      region.series[location.id]?.[indicatorId] ?? [],
-    ));
+    return visibleLocations().flatMap((location) => {
+      const row = getLocationIndicatorRow(
+        location,
+        indicatorId,
+        region.series[location.id]?.[indicatorId] ?? [],
+      );
+      return row ? [row] : [];
+    });
   });
   const contextLabel = createMemo(() => `${visibleLocations().length} locations in ${regionFilter()} · ${indicatorMeta[selectedIndicatorId()].shortName}`);
 
@@ -168,7 +168,7 @@ export default function App() {
       <section class="method-note" aria-labelledby="method-title">
         <h2 id="method-title">How to read this dashboard</h2>
         <p>
-          Each card is a separate measuring point. Cards show the same indicator at different locations, and every change badge is calculated independently from that location's first and latest samples. Repeated records are preserved.
+          Each table row is a separate measuring point. Small in-cell charts show the same indicator at different locations, and every change indicator is calculated independently from that location's first and latest samples. Repeated records are preserved.
         </p>
         <a href={factsheetUrl} target="_blank" rel="noreferrer">Read LAWA's benthic macroinvertebrates factsheet</a>
       </section>
@@ -222,34 +222,19 @@ export default function App() {
                 <button type="button" class="retry-button" onClick={() => loadRegion(selectedRegionFile(), true)}>Retry region</button>
               </section>
             }>
-              <Show when={selectedRegion()} keyed fallback={<section class="status-card"><p>Loading {regionFilter()} observations…</p></section>}>
-                {(region) => (
-                  <>
-                    <Show when={visibleLocations().length > 0} fallback={<section class="status-card"><p>No measuring points match the current filters.</p></section>}>
-                      <section class="indicator-grid" aria-label={`Location charts for ${indicatorMeta[selectedIndicatorId()].fullName}`}>
-                        <For each={visibleLocations()}>
-                          {(location) => {
-                            const observations = (): IndicatorObservation[] => region.series[location.id]?.[selectedIndicatorId()] ?? [];
-                            const locationChange = () => getLocationChangeSummary(selectedIndicatorId(), observations());
-                            return (
-                              <Show when={locationChange()} keyed>
-                                {(summary) => <IndicatorCard location={location} indicatorId={selectedIndicatorId()} observations={observations()} change={summary} />}
-                              </Show>
-                            );
-                          }}
-                        </For>
-                      </section>
-                    </Show>
-                    <Show when={visibleCount() < filteredLocations().length}>
-                      <button type="button" class="show-more-button" onClick={() => setVisibleCount((count) => count + pageSize)}>
-                        Show more measuring points
-                      </button>
-                    </Show>
+              <Show when={selectedRegion()} fallback={<section class="status-card"><p>Loading {regionFilter()} observations…</p></section>}>
+                <>
+                  <Show when={visibleLocations().length > 0} fallback={<section class="status-card"><p>No measuring points match the current filters.</p></section>}>
                     <Show when={tableRows().length > 0}>
                       <StickyTable rows={tableRows()} indicatorId={selectedIndicatorId()} contextLabel={contextLabel()} />
                     </Show>
-                  </>
-                )}
+                  </Show>
+                  <Show when={visibleCount() < filteredLocations().length}>
+                    <button type="button" class="show-more-button" onClick={() => setVisibleCount((count) => count + pageSize)}>
+                      Show more measuring points
+                    </button>
+                  </Show>
+                </>
               </Show>
             </Show>
             <footer class="source-note">

@@ -5,7 +5,7 @@ import { tooltip } from '@tanstack/charts/tooltip';
 import { indicatorMeta, sentimentMeta, type IndicatorId } from '../data/indicatorMeta';
 import type { ChangeSummary, IndicatorObservation } from '../data/riverEcology';
 
-export interface IndicatorChartRow {
+export interface SparklineRow {
   date: Date;
   sampleDate: string;
   value: number;
@@ -13,10 +13,9 @@ export interface IndicatorChartRow {
 
 const dayMilliseconds = 24 * 60 * 60 * 1000;
 
-export function createIndicatorChartDefinition(indicatorId: IndicatorId, observations: IndicatorObservation[], change: ChangeSummary) {
+export function createSparklineDefinition(indicatorId: IndicatorId, observations: IndicatorObservation[], change: ChangeSummary) {
   const meta = indicatorMeta[indicatorId];
-  const color = sentimentMeta[change.sentiment].color;
-  const rows: IndicatorChartRow[] = observations
+  const rows: SparklineRow[] = observations
     .map(([sampleDate, value]) => ({
       date: new Date(`${sampleDate}T00:00:00Z`),
       sampleDate,
@@ -34,34 +33,26 @@ export function createIndicatorChartDefinition(indicatorId: IndicatorId, observa
   const maximum = Math.max(...values);
   const timePadding = firstTime === latestTime ? 180 * dayMilliseconds : 0;
   const valuePadding = minimum === maximum ? Math.max(Math.abs(minimum) * 0.1, 10 ** -meta.decimals) : 0;
-  const xScale = scaleUtc().domain([
-    new Date(firstTime - timePadding),
-    new Date(latestTime + timePadding),
-  ]);
+  const xScale = scaleUtc().domain([new Date(firstTime - timePadding), new Date(latestTime + timePadding)]);
   const yScale = scaleLinear().domain([minimum - valuePadding, maximum + valuePadding]);
   return defineChart({
     marks: [
       lineY(rows, {
         x: 'date',
         y: 'value',
-        stroke: color,
-        strokeWidth: 2.25,
-        points: true,
+        stroke: sentimentMeta[change.sentiment].color,
+        strokeWidth: 1.75,
+        points: false,
       }),
     ],
     scales: {
-      x: {
-        scale: xScale,
-        nice: true,
-        axis: { label: 'Sample date' },
-      },
-      y: {
-        scale: yScale,
-        nice: true,
-        grid: true,
-        axis: { label: meta.axisLabel },
-      },
+      x: { scale: xScale },
+      y: { scale: yScale },
     },
+    guides: false,
+    margin: 0,
+    keyboard: false,
+    svgAnimation: false,
     tooltip,
   });
 }

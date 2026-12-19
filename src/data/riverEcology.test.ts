@@ -3,7 +3,7 @@ import { mciObservations, richnessObservations, testLocation } from './locationF
 import {
   getChangeSentiment,
   getLocationChangeSummary,
-  getObservationRows,
+  getLocationIndicatorRow,
 } from './riverEcology';
 
 describe('location-level river ecology data', () => {
@@ -27,19 +27,22 @@ describe('location-level river ecology data', () => {
     expect(getLocationChangeSummary('mci', [])).toBeNull();
   });
 
-  it('preserves every observation and its location metadata', () => {
+  it('builds one series row per location while preserving every observation', () => {
     const repeated = [...mciObservations, mciObservations[0]];
-    const rows = getObservationRows(testLocation, 'mci', repeated);
-    expect(rows).toHaveLength(5);
-    expect(new Set(rows.map((row) => row.id)).size).toBe(5);
-    expect(rows[0]).toMatchObject({
-      sampleDate: '2020-01-15',
-      value: 120,
+    const row = getLocationIndicatorRow(testLocation, 'mci', repeated);
+    expect(row).toMatchObject({
       location: testLocation.name,
       region: 'Auckland',
       catchment: 'Anns Creek',
       agency: 'Auckland Council',
+      firstValue: 120,
+      latestValue: 80,
+      minimum: 80,
+      maximum: 120,
+      sampleCount: 5,
     });
+    expect(row?.observations).toHaveLength(5);
+    expect(getLocationIndicatorRow(testLocation, 'mci', [])).toBeNull();
     expect(getChangeSentiment('down', false)).toBe('positive');
     expect(getChangeSentiment('up', false)).toBe('negative');
   });
