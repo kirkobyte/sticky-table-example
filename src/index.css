@@ -254,6 +254,42 @@ h1 {
   background: #edf2f7;
 }
 
+/*
+ * Sticky header via a scroll-driven animation on the root (page) scroller.
+ * `position: sticky` cannot stick the header to the page top here because
+ * .table-scroll is itself a scroll container (overflow-x: auto), so the
+ * header would only stick within it. Instead, each header cell's `translate`
+ * is animated with a scroll(root) timeline:
+ * - the range starts at --header-stick-start, the header's document offset,
+ *   i.e. exactly when the header hits the top of the page;
+ * - the range spans --header-stick-distance (table height minus header
+ *   height), and the keyframes translate the cells by that same distance,
+ *   so the cells track the page scroll 1:1 along the top of the viewport;
+ * - after the range the `to` value is held (fill mode `both`), which parks
+ *   the header flush against the table's bottom edge so it scrolls away
+ *   naturally with the last rows, exactly like classic sticky behaviour.
+ * Both lengths are measured in StickyTable.tsx. Browsers without support
+ * keep the current behaviour: the header simply scrolls away.
+ */
+@keyframes sticky-table-header-track {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 var(--header-stick-distance, 0px);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .sticky-table thead th {
+    animation: sticky-table-header-track linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--header-stick-start, 0px)
+      calc(var(--header-stick-start, 0px) + var(--header-stick-distance, 0px));
+  }
+}
+
 .header-content {
   display: flex;
   gap: 8px;
@@ -277,12 +313,19 @@ h1 {
   background: #ffffff;
 }
 
-.sticky-table tbody tr:nth-child(even) td {
+.sticky-table tbody tr.row-alt td {
   background: #f8fafc;
 }
 
-.sticky-table tbody tr:hover td {
+.sticky-table tbody tr.data-row:hover td {
   background: #eef4ff;
+}
+
+/* Spacer rows hold the virtualised rows' place; they must not paint like
+ * data cells (no padding, borders, or fixed height of their own). */
+.sticky-table tr.virtual-spacer td {
+  padding: 0;
+  border: 0;
 }
 
 .sticky-table th[data-column-id='firstValue'],

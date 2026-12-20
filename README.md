@@ -11,7 +11,8 @@ A SolidJS dashboard using TanStack Table and TanStack Charts to compare raw macr
 - One table row per measuring point and selected indicator.
 - Minimal 160 × 48 TanStack sparklines rendered only inside each row's **Trend** cell as rows approach the viewport; there are no standalone charts.
 - First and latest samples, observed range, sample count, and independent change sentiment with color, direction icons, and text.
-- Horizontal-only table scrolling with predefined, non-modifiable pinning: Location is pinned left and Trend is pinned right. There are no pinning dropdowns, buttons, or reset controls. Vertical scrolling stays with the page, and the header is not vertically sticky.
+- Horizontal-only table scrolling with predefined, non-modifiable pinning: Location is pinned left and Trend is pinned right. There are no pinning dropdowns, buttons, or reset controls. Vertical scrolling stays with the page.
+- Rows are virtualised with TanStack Virtual's window virtualizer: only the rows near the viewport are rendered, with spacer rows preserving the full table height, so thousands of rows stay smooth. The header sticks to the top of the page via a CSS scroll-driven animation (`animation-timeline: scroll(root)`) that translates the header cells.
 
 Repeated location/indicator/date records are preserved. All numeric records are included without quality-code filtering. Sentiment is descriptive and is not a formal trend or ecological-state assessment.
 
